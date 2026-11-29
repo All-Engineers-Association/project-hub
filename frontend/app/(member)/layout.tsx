@@ -1,5 +1,6 @@
 import Link from 'next/link';
 import type { ReactNode } from 'react';
+import { LogoutButton } from '@/components/auth/logout-button';
 
 export default function MemberLayout({ children }: { children: ReactNode }) {
     return (
@@ -28,13 +29,7 @@ export default function MemberLayout({ children }: { children: ReactNode }) {
                         <Link href="/dashboard" className="text-orange-400 hover:text-orange-300 transition-colors">
                             My Dashboard
                         </Link>
-                        <button
-                            type="button"
-                            title="Auth sign-out will be wired in a later step"
-                            className="rounded-md border border-neutral-700 bg-neutral-800/80 px-3 py-1.5 text-neutral-300 hover:border-neutral-600 hover:text-white transition-colors cursor-pointer"
-                        >
-                            Log out
-                        </button>
+                        <LogoutButton />
                     </nav>
                 </div>
             </header>

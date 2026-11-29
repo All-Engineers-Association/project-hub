@@ -1,5 +1,6 @@
 import Link from 'next/link';
 import type { ReactNode } from 'react';
+import { LogoutButton } from '@/components/auth/logout-button';
 
 const adminLinks = [
     { href: '/admin', label: 'Overview' },
@@ -43,6 +44,7 @@ export default function AdminLayout({ children }: { children: ReactNode }) {
                         >
                             Public Site
                         </Link>
+                        <LogoutButton className="px-2.5 py-1 text-xs" />
                     </nav>
                 </div>
             </header>

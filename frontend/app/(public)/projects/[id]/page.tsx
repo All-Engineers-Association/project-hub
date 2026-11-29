@@ -1,9 +1,9 @@
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { Suspense } from 'react';
-import { ProjectDashboardTabs } from '@/components/projects/project-dashboard-tabs';
+import { ProjectDashboardTabs, type ProjectDashboardData } from '@/components/projects/project-dashboard-tabs';
+import { apiFetch } from '@/lib/api';
 import type { ProjectStatus } from '@/lib/mock-data/projects';
-import { getProjectDetailById } from '@/lib/mock-data/projects-detail';
 import { cn } from '@/lib/utils';
 
 const STATUS_BADGE_STYLES: Record<ProjectStatus, string> = {
@@ -22,14 +22,42 @@ function GitHubIcon() {
 
 async function ProjectDashboardContent({ params }: { params: Promise<{ id: string }> }) {
     const { id } = await params;
-    const project = getProjectDetailById(id);
 
-    if (!project) {
+    let res: Response;
+    try {
+        res = await apiFetch(`/projects/${id}/dashboard`, { cache: 'no-store' });
+    } catch {
+        return (
+            <section className="mx-auto max-w-xl px-4 py-16 text-center">
+                <h1 className="text-2xl font-bold text-white">Unable to load project</h1>
+                <p className="mt-2 text-sm text-neutral-400">Could not reach the backend API.</p>
+                <Link href="/" className="mt-4 inline-block text-sm text-orange-400 hover:text-orange-300">
+                    Back to Project Directory
+                </Link>
+            </section>
+        );
+    }
+
+    if (res.status === 404 || res.status === 400) {
         notFound();
     }
 
-    const repoFullName = `${project.repoOwner}/${project.repoName}`;
-    const repoUrl = `https://github.com/${repoFullName}`;
+    if (!res.ok) {
+        return (
+            <section className="mx-auto max-w-xl px-4 py-16 text-center">
+                <h1 className="text-2xl font-bold text-white">Unable to load project</h1>
+                <p className="mt-2 text-sm text-neutral-400">An unexpected error occurred ({res.status}).</p>
+                <Link href="/" className="mt-4 inline-block text-sm text-orange-400 hover:text-orange-300">
+                    Back to Project Directory
+                </Link>
+            </section>
+        );
+    }
+
+    const project = (await res.json()) as ProjectDashboardData;
+    const hasRepo = Boolean(project.repoOwner && project.repoName);
+    const repoFullName = hasRepo ? `${project.repoOwner}/${project.repoName}` : null;
+    const repoUrl = repoFullName ? `https://github.com/${repoFullName}` : null;
 
     return (
         <div className="mx-auto max-w-7xl px-4 py-10 sm:px-6 lg:px-8">
@@ -57,25 +85,31 @@ async function ProjectDashboardContent({ params }: { params: Promise<{ id: strin
                             >
                                 {project.status}
                             </span>
-                            <span className="text-xs text-neutral-500">Created {project.createdAt}</span>
+                            <span className="text-xs text-neutral-500">Created {project.createdAt.slice(0, 10)}</span>
                         </div>
 
                         <h1 className="text-3xl font-bold tracking-tight text-white sm:text-4xl">{project.name}</h1>
 
                         <p className="max-w-3xl text-sm leading-relaxed text-neutral-300 sm:text-base">
-                            {project.description}
+                            {project.description ?? 'No description provided.'}
                         </p>
                     </div>
 
-                    <a
-                        href={repoUrl}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className="inline-flex shrink-0 items-center gap-2 rounded-lg border border-neutral-700 bg-neutral-950 px-3.5 py-2 font-mono text-xs text-neutral-200 hover:border-orange-500/50 hover:text-orange-300 transition-colors"
-                    >
-                        <GitHubIcon />
-                        <span>{repoFullName}</span>
-                    </a>
+                    {repoUrl && repoFullName ? (
+                        <a
+                            href={repoUrl}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className="inline-flex shrink-0 items-center gap-2 rounded-lg border border-neutral-700 bg-neutral-950 px-3.5 py-2 font-mono text-xs text-neutral-200 hover:border-orange-500/50 hover:text-orange-300 transition-colors"
+                        >
+                            <GitHubIcon />
+                            <span>{repoFullName}</span>
+                        </a>
+                    ) : (
+                        <span className="inline-flex shrink-0 items-center gap-2 rounded-lg border border-neutral-800 bg-neutral-950/60 px-3.5 py-2 font-mono text-xs text-neutral-500">
+                            No repository linked
+                        </span>
+                    )}
                 </div>
             </header>
 

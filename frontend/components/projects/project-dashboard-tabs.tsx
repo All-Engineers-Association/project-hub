@@ -4,8 +4,38 @@ import Link from 'next/link';
 import { HoverEffect, type HoverStatItem } from '@/components/ui/card-hover-effect';
 import { Tabs, type TabItem } from '@/components/ui/tabs';
 import { Timeline, type TimelineEntry } from '@/components/ui/timeline';
-import type { ActivityType, ProjectDetail } from '@/lib/mock-data/projects-detail';
+import type { ProjectCategory, ProjectStatus } from '@/lib/mock-data/projects';
+import type { ActivityType } from '@/lib/mock-data/projects-detail';
 import { formatRelativeTime } from '@/lib/utils';
+
+export interface ProjectDashboardData {
+    id: string;
+    name: string;
+    description: string | null;
+    category: ProjectCategory;
+    status: ProjectStatus;
+    createdAt: string;
+    repoOwner: string | null;
+    repoName: string | null;
+    techStack?: string[];
+    metrics: {
+        totalCommits: number;
+        totalPRs: number;
+        totalIssues: number;
+        contributorCount: number;
+    };
+    recentActivity: Array<{
+        type: ActivityType;
+        authorGithub: string;
+        message: string | null;
+        occurredAt: string;
+    }>;
+    contributors: Array<{
+        name: string;
+        githubUsername: string | null;
+        commitCount: number;
+    }>;
+}
 
 function CommitIcon() {
     return (
@@ -56,7 +86,7 @@ const ACTIVITY_META: Record<
     },
 };
 
-export function ProjectDashboardTabs({ project }: { project: ProjectDetail }) {
+export function ProjectDashboardTabs({ project }: { project: ProjectDashboardData }) {
     const statItems: HoverStatItem[] = [
         {
             label: 'Total Commits',
@@ -88,7 +118,7 @@ export function ProjectDashboardTabs({ project }: { project: ProjectDetail }) {
             id: `${entry.type}-${entry.occurredAt}-${idx}`,
             icon: <Icon />,
             iconClassName: meta.iconClass,
-            title: entry.message,
+            title: entry.message ?? 'Repository activity',
             subtitle: (
                 <div className="flex flex-wrap items-center gap-2">
                     <span
@@ -114,6 +144,7 @@ export function ProjectDashboardTabs({ project }: { project: ProjectDetail }) {
     });
 
     const sortedContributors = [...project.contributors].sort((a, b) => b.commitCount - a.commitCount);
+    const techStack = project.techStack ?? [];
 
     const tabs: TabItem[] = [
         {
@@ -132,17 +163,21 @@ export function ProjectDashboardTabs({ project }: { project: ProjectDetail }) {
                         <h2 className="text-sm font-semibold uppercase tracking-wider text-neutral-400">
                             Project Summary
                         </h2>
-                        <p className="mt-3 text-sm leading-relaxed text-neutral-300">{project.description}</p>
-                        <div className="mt-5 flex flex-wrap gap-2">
-                            {project.techStack.map((tech) => (
-                                <span
-                                    key={tech}
-                                    className="rounded-md border border-neutral-800 bg-neutral-950 px-2.5 py-1 text-xs font-medium text-neutral-300"
-                                >
-                                    {tech}
-                                </span>
-                            ))}
-                        </div>
+                        <p className="mt-3 text-sm leading-relaxed text-neutral-300">
+                            {project.description ?? 'No description provided.'}
+                        </p>
+                        {techStack.length > 0 && (
+                            <div className="mt-5 flex flex-wrap gap-2">
+                                {techStack.map((tech) => (
+                                    <span
+                                        key={tech}
+                                        className="rounded-md border border-neutral-800 bg-neutral-950 px-2.5 py-1 text-xs font-medium text-neutral-300"
+                                    >
+                                        {tech}
+                                    </span>
+                                ))}
+                            </div>
+                        )}
                     </div>
                 </div>
             ),
@@ -179,34 +214,48 @@ export function ProjectDashboardTabs({ project }: { project: ProjectDetail }) {
                         </h2>
                         <span className="text-xs text-neutral-500">Sorted by commits</span>
                     </div>
-                    <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
-                        {sortedContributors.map((contributor) => (
-                            <div
-                                key={contributor.githubUsername}
-                                className="flex items-center justify-between gap-4 rounded-xl border border-neutral-800 bg-neutral-900/50 p-4 transition-colors hover:border-neutral-700"
-                            >
-                                <div className="min-w-0">
-                                    <Link
-                                        href={`/members/${contributor.githubUsername}`}
-                                        className="block truncate text-sm font-semibold text-neutral-100 hover:text-orange-400 transition-colors"
-                                    >
-                                        {contributor.name}
-                                    </Link>
-                                    <a
-                                        href={`https://github.com/${contributor.githubUsername}`}
-                                        target="_blank"
-                                        rel="noopener noreferrer"
-                                        className="mt-0.5 inline-block truncate font-mono text-xs text-neutral-400 hover:text-orange-400 transition-colors"
-                                    >
-                                        @{contributor.githubUsername}
-                                    </a>
+                    {sortedContributors.length === 0 ? (
+                        <div className="rounded-xl border border-neutral-800 bg-neutral-900/40 py-12 text-center text-sm text-neutral-400">
+                            No contributors linked to this project yet.
+                        </div>
+                    ) : (
+                        <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
+                            {sortedContributors.map((contributor, idx) => (
+                                <div
+                                    key={`${contributor.name}-${idx}`}
+                                    className="flex items-center justify-between gap-4 rounded-xl border border-neutral-800 bg-neutral-900/50 p-4 transition-colors hover:border-neutral-700"
+                                >
+                                    <div className="min-w-0">
+                                        {contributor.githubUsername ? (
+                                            <Link
+                                                href={`/members/${contributor.githubUsername}`}
+                                                className="block truncate text-sm font-semibold text-neutral-100 hover:text-orange-400 transition-colors"
+                                            >
+                                                {contributor.name}
+                                            </Link>
+                                        ) : (
+                                            <p className="truncate text-sm font-semibold text-neutral-100">
+                                                {contributor.name}
+                                            </p>
+                                        )}
+                                        {contributor.githubUsername && (
+                                            <a
+                                                href={`https://github.com/${contributor.githubUsername}`}
+                                                target="_blank"
+                                                rel="noopener noreferrer"
+                                                className="mt-0.5 inline-block truncate font-mono text-xs text-neutral-400 hover:text-orange-400 transition-colors"
+                                            >
+                                                @{contributor.githubUsername}
+                                            </a>
+                                        )}
+                                    </div>
+                                    <span className="shrink-0 rounded-full border border-orange-500/30 bg-orange-500/10 px-2.5 py-1 text-xs font-semibold tabular-nums text-orange-300">
+                                        {contributor.commitCount} commits
+                                    </span>
                                 </div>
-                                <span className="shrink-0 rounded-full border border-orange-500/30 bg-orange-500/10 px-2.5 py-1 text-xs font-semibold tabular-nums text-orange-300">
-                                    {contributor.commitCount} commits
-                                </span>
-                            </div>
-                        ))}
-                    </div>
+                            ))}
+                        </div>
+                    )}
                 </div>
             ),
         },

@@ -1,7 +1,20 @@
 import Link from 'next/link';
+import { Suspense } from 'react';
 import { BentoGrid } from '@/components/ui/bento-grid';
 import { CardSpotlight } from '@/components/ui/card-spotlight';
+import { apiFetch } from '@/lib/api';
 import { MOCK_CURRENT_MEMBER } from '@/lib/mock-data/member';
+import { createClient } from '@/lib/supabase/server';
+
+interface AuthenticatedMemberRecord {
+    id: string;
+    user_id: string | null;
+    aea_member_id: string;
+    name: string;
+    role: 'admin' | 'member';
+    github_username: string | null;
+    created_at: string;
+}
 
 function GitHubIcon() {
     return (
@@ -11,53 +24,95 @@ function GitHubIcon() {
     );
 }
 
-export default function MemberDashboardPage() {
-    // Temporary: renders mock member data unconditionally until Supabase auth and backend session wiring are implemented.
-    const member = MOCK_CURRENT_MEMBER;
+async function MemberDashboardContent() {
+    const supabase = await createClient();
+    const {
+        data: { session },
+    } = await supabase.auth.getSession();
 
+    const res = await apiFetch('/members/me', {
+        accessToken: session?.access_token,
+        cache: 'no-store',
+    });
+
+    if (res.status === 404) {
+        return (
+            <div className="rounded-xl border border-neutral-800 bg-neutral-900/50 p-8 text-center">
+                <h1 className="text-xl font-bold text-white">Member profile not linked</h1>
+                <p className="mt-2 text-sm text-neutral-400">
+                    Your Supabase account is signed in, but no AEA member record is linked to your user ID yet. Contact
+                    an administrator to complete onboarding.
+                </p>
+                <Link href="/" className="mt-4 inline-block text-sm font-medium text-orange-400 hover:text-orange-300">
+                    Back to Project Directory
+                </Link>
+            </div>
+        );
+    }
+
+    if (!res.ok) {
+        return (
+            <div className="rounded-xl border border-red-500/30 bg-red-500/10 p-8 text-center">
+                <h1 className="text-xl font-bold text-white">Unable to load dashboard</h1>
+                <p className="mt-2 text-sm text-red-300">Failed to fetch your profile ({res.status}).</p>
+            </div>
+        );
+    }
+
+    const member = (await res.json()) as AuthenticatedMemberRecord;
+
+    // TODO: Replace aggregatedStats and projectContributions with real backend data once the
+    // GET /members/:id/dashboard (member_projects + github_activities aggregation) endpoint exists.
     const aggregatedStats = [
         {
             label: 'Total Commits',
-            value: member.totals.totalCommits,
+            value: MOCK_CURRENT_MEMBER.totals.totalCommits,
             hint: 'Across all linked AEA projects',
         },
         {
             label: 'Total PRs',
-            value: member.totals.totalPRs,
+            value: MOCK_CURRENT_MEMBER.totals.totalPRs,
             hint: 'Pull requests authored',
         },
         {
             label: 'Total Issues',
-            value: member.totals.totalIssues,
+            value: MOCK_CURRENT_MEMBER.totals.totalIssues,
             hint: 'Issues opened & tracked',
         },
     ];
+    const projectContributions = MOCK_CURRENT_MEMBER.projects;
 
     return (
         <div className="space-y-8">
-            {/* Profile Header */}
+            {/* Profile Header (real backend data from GET /members/me) */}
             <CardSpotlight>
                 <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
                     <div>
                         <div className="flex flex-wrap items-center gap-2.5">
                             <span className="rounded-md border border-orange-500/30 bg-orange-500/10 px-2.5 py-0.5 font-mono text-xs text-orange-300">
-                                {member.aeaMemberId}
+                                {member.aea_member_id}
                             </span>
-                            <span className="text-xs font-medium text-neutral-400">{member.role}</span>
+                            <span className="text-xs font-medium capitalize text-neutral-400">{member.role}</span>
                         </div>
 
                         <h1 className="mt-3 text-3xl font-bold tracking-tight text-white">{member.name}</h1>
                     </div>
 
-                    <a
-                        href={`https://github.com/${member.githubUsername}`}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className="inline-flex w-fit items-center gap-2 rounded-lg border border-neutral-700 bg-neutral-950 px-3.5 py-2 font-mono text-xs text-neutral-200 hover:border-orange-500/50 hover:text-orange-300 transition-colors"
-                    >
-                        <GitHubIcon />
-                        <span>@{member.githubUsername}</span>
-                    </a>
+                    {member.github_username ? (
+                        <a
+                            href={`https://github.com/${member.github_username}`}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className="inline-flex w-fit items-center gap-2 rounded-lg border border-neutral-700 bg-neutral-950 px-3.5 py-2 font-mono text-xs text-neutral-200 hover:border-orange-500/50 hover:text-orange-300 transition-colors"
+                        >
+                            <GitHubIcon />
+                            <span>@{member.github_username}</span>
+                        </a>
+                    ) : (
+                        <span className="inline-flex w-fit items-center rounded-lg border border-neutral-800 bg-neutral-950/60 px-3.5 py-2 font-mono text-xs text-neutral-500">
+                            GitHub not linked
+                        </span>
+                    )}
                 </div>
             </CardSpotlight>
 
@@ -97,7 +152,7 @@ export default function MemberDashboardPage() {
                     Per-Project Breakdown
                 </h2>
 
-                {member.projects.length === 0 ? (
+                {projectContributions.length === 0 ? (
                     <div className="rounded-xl border border-neutral-800/80 bg-neutral-900/30 px-6 py-12 text-center text-sm text-neutral-400">
                         No contributions yet — once you&apos;re linked to a project repo, your activity will show up
                         here.
@@ -127,7 +182,7 @@ export default function MemberDashboardPage() {
                                     </tr>
                                 </thead>
                                 <tbody className="divide-y divide-neutral-800/80">
-                                    {member.projects.map((proj) => (
+                                    {projectContributions.map((proj) => (
                                         <tr key={proj.projectId} className="transition-colors hover:bg-neutral-900/80">
                                             <td className="px-5 py-4 font-medium">
                                                 <Link
@@ -155,7 +210,7 @@ export default function MemberDashboardPage() {
 
                         {/* Mobile Stacked Cards */}
                         <div className="space-y-3 md:hidden">
-                            {member.projects.map((proj) => (
+                            {projectContributions.map((proj) => (
                                 <div
                                     key={proj.projectId}
                                     className="rounded-xl border border-neutral-800 bg-neutral-900/60 p-4"
@@ -202,5 +257,13 @@ export default function MemberDashboardPage() {
                 )}
             </section>
         </div>
+    );
+}
+
+export default function MemberDashboardPage() {
+    return (
+        <Suspense fallback={<div className="py-12 text-sm text-neutral-400">Loading your dashboard…</div>}>
+            <MemberDashboardContent />
+        </Suspense>
     );
 }
