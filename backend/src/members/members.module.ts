@@ -4,9 +4,9 @@ import { MembersController } from './members.controller.js';
 import { MembersService } from './members.service.js';
 
 @Module({
-  imports: [AuthModule],
-  controllers: [MembersController],
-  providers: [MembersService],
-  exports: [MembersService],
+    imports: [AuthModule],
+    controllers: [MembersController],
+    providers: [MembersService],
+    exports: [MembersService],
 })
 export class MembersModule {}
