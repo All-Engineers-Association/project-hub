@@ -5,6 +5,7 @@ import { AppController } from './app.controller.js';
 import { AppService } from './app.service.js';
 import { AuthModule } from './auth/auth.module.js';
 import { MembersModule } from './members/members.module.js';
+import { ProjectsModule } from './projects/projects.module.js';
 import { SupabaseModule } from './supabase/supabase.module.js';
 
 export const { ObserveModule, ObserveInstrument } = createObserveModule();
@@ -25,6 +26,7 @@ export const { ObserveModule, ObserveInstrument } = createObserveModule();
         SupabaseModule,
         AuthModule,
         MembersModule,
+        ProjectsModule,
     ],
     controllers: [AppController],
     providers: [AppService],
