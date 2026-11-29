@@ -3,6 +3,7 @@
 import Link from 'next/link';
 import { useEffect, useState } from 'react';
 import { LogoutButton } from '@/components/auth/logout-button';
+import { Skeleton } from '@/components/ui/skeleton';
 import { createClient } from '@/lib/supabase/client';
 
 export function PublicAuthNav() {
@@ -23,6 +24,10 @@ export function PublicAuthNav() {
 
         return () => subscription.unsubscribe();
     }, []);
+
+    if (isAuthenticated === null) {
+        return <Skeleton className="h-8 w-20 rounded-md" />;
+    }
 
     if (isAuthenticated) {
         return (

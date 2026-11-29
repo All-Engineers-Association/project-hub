@@ -1,6 +1,7 @@
 'use client';
 
 import { useState } from 'react';
+import { EmberSpinner } from '@/components/ui/skeleton';
 import { createClient } from '@/lib/supabase/client';
 
 export default function LoginPage() {
@@ -95,9 +96,10 @@ export default function LoginPage() {
                     <button
                         type="submit"
                         disabled={submitting}
-                        className="w-full rounded-lg border border-orange-500/50 bg-orange-500/20 px-4 py-2.5 text-sm font-semibold text-orange-200 hover:bg-orange-500/30 transition-colors cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed"
+                        className="inline-flex w-full items-center justify-center gap-2 rounded-lg border border-orange-500/50 bg-orange-500/20 px-4 py-2.5 text-sm font-semibold text-orange-200 hover:bg-orange-500/30 transition-colors cursor-pointer disabled:opacity-60 disabled:cursor-not-allowed"
                     >
-                        {submitting ? 'Signing in…' : 'Sign in'}
+                        {submitting && <EmberSpinner />}
+                        <span>{submitting ? 'Signing in…' : 'Sign in'}</span>
                     </button>
                 </form>
             </div>

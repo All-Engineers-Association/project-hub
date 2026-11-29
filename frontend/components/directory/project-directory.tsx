@@ -2,8 +2,9 @@
 
 import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
-import { useEffect, useState } from 'react';
+import { useEffect, useState, useTransition } from 'react';
 import { BentoGrid, BentoGridItem } from '@/components/ui/bento-grid';
+import { EmberSpinner } from '@/components/ui/skeleton';
 import type { ProjectCategory, ProjectStatus } from '@/lib/mock-data/projects';
 import { cn } from '@/lib/utils';
 
@@ -43,6 +44,7 @@ export function ProjectDirectory({
     const router = useRouter();
     const pathname = usePathname();
     const [searchInput, setSearchInput] = useState(initialSearch);
+    const [isPending, startTransition] = useTransition();
 
     function updateUrl(nextSearch: string, nextCategory: 'All' | ProjectCategory, nextStatus: 'All' | ProjectStatus) {
         const params = new URLSearchParams();
@@ -51,7 +53,9 @@ export function ProjectDirectory({
         if (nextStatus !== 'All') params.set('status', nextStatus);
 
         const qs = params.toString();
-        router.replace(qs ? `${pathname}?${qs}` : pathname, { scroll: false });
+        startTransition(() => {
+            router.replace(qs ? `${pathname}?${qs}` : pathname, { scroll: false });
+        });
     }
 
     useEffect(() => {
@@ -77,7 +81,7 @@ export function ProjectDirectory({
         <section className="mx-auto max-w-7xl px-4 pb-16 sm:px-6 lg:px-8">
             {/* Search & Filter Bar (URL searchParams driven) */}
             <div className="mb-8 flex flex-col gap-4 rounded-xl border border-neutral-800/90 bg-neutral-900/40 p-4 lg:flex-row lg:items-center lg:justify-between">
-                <div className="w-full lg:max-w-sm">
+                <div className="relative w-full lg:max-w-sm">
                     <label htmlFor="project-search" className="sr-only">
                         Search projects by name
                     </label>
@@ -87,8 +91,13 @@ export function ProjectDirectory({
                         value={searchInput}
                         onChange={(e) => setSearchInput(e.target.value)}
                         placeholder="Search projects by name..."
-                        className="w-full rounded-lg border border-neutral-800 bg-neutral-950 px-3.5 py-2 text-sm text-neutral-100 placeholder:text-neutral-500 focus:border-orange-500/60 focus:outline-none focus:ring-1 focus:ring-orange-500/40"
+                        className="w-full rounded-lg border border-neutral-800 bg-neutral-950 px-3.5 py-2 pr-9 text-sm text-neutral-100 placeholder:text-neutral-500 focus:border-orange-500/60 focus:outline-none focus:ring-1 focus:ring-orange-500/40"
                     />
+                    {isPending && (
+                        <span className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2">
+                            <EmberSpinner />
+                        </span>
+                    )}
                 </div>
 
                 <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between lg:justify-end">

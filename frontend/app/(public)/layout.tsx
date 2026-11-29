@@ -27,6 +27,13 @@ export default function PublicLayout({ children }: { children: ReactNode }) {
             </header>
 
             <main className="flex-1">{children}</main>
+
+            <footer className="border-t border-neutral-900 bg-neutral-950 py-6">
+                <div className="mx-auto flex max-w-7xl flex-col items-center justify-between gap-2 px-4 text-xs text-neutral-500 sm:flex-row sm:px-6 lg:px-8">
+                    <span>AEA Project Hub · All Engineers Association</span>
+                    <span className="font-mono text-[11px] text-neutral-600">Built for AEA Engineering Teams</span>
+                </div>
+            </footer>
         </div>
     );
 }

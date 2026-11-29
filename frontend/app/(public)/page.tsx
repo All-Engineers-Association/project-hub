@@ -1,5 +1,6 @@
 import { Suspense } from 'react';
 import { ProjectDirectory, type DirectoryProject } from '@/components/directory/project-directory';
+import { DirectoryGridSkeleton } from '@/components/ui/skeleton';
 import { Spotlight } from '@/components/ui/spotlight';
 import { apiFetch } from '@/lib/api';
 import type { ProjectCategory, ProjectStatus } from '@/lib/mock-data/projects';
@@ -71,13 +72,7 @@ export default function PublicDirectoryPage({ searchParams }: { searchParams: Se
             </section>
 
             {/* Search, Filters & Project Grid */}
-            <Suspense
-                fallback={
-                    <div className="mx-auto max-w-7xl px-4 pb-16 text-sm text-neutral-400 sm:px-6 lg:px-8">
-                        Loading projects…
-                    </div>
-                }
-            >
+            <Suspense fallback={<DirectoryGridSkeleton />}>
                 <DirectoryResults searchParams={searchParams} />
             </Suspense>
         </div>

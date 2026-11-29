@@ -2,6 +2,7 @@ import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { Suspense } from 'react';
 import { ProjectDashboardTabs, type ProjectDashboardData } from '@/components/projects/project-dashboard-tabs';
+import { ProjectDashboardSkeleton } from '@/components/ui/skeleton';
 import { apiFetch } from '@/lib/api';
 import type { ProjectStatus } from '@/lib/mock-data/projects';
 import { cn } from '@/lib/utils';
@@ -123,13 +124,7 @@ async function ProjectDashboardContent({ params }: { params: Promise<{ id: strin
 
 export default function ProjectDashboardPage({ params }: PageProps<'/projects/[id]'>) {
     return (
-        <Suspense
-            fallback={
-                <div className="mx-auto max-w-7xl px-4 py-12 text-sm text-neutral-400 sm:px-6 lg:px-8">
-                    Loading project dashboard…
-                </div>
-            }
-        >
+        <Suspense fallback={<ProjectDashboardSkeleton />}>
             <ProjectDashboardContent params={params} />
         </Suspense>
     );

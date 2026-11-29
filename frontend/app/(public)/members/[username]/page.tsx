@@ -3,6 +3,7 @@ import { notFound } from 'next/navigation';
 import { Suspense } from 'react';
 import { BentoGrid } from '@/components/ui/bento-grid';
 import { CardSpotlight } from '@/components/ui/card-spotlight';
+import { MemberProfileSkeleton } from '@/components/ui/skeleton';
 import { getPublicMemberProfile } from '@/lib/mock-data/member';
 
 function GitHubIcon() {
@@ -115,13 +116,7 @@ async function PublicMemberProfileContent({ params }: { params: Promise<{ userna
 
 export default function PublicMemberProfilePage({ params }: PageProps<'/members/[username]'>) {
     return (
-        <Suspense
-            fallback={
-                <div className="mx-auto max-w-7xl px-4 py-12 text-sm text-neutral-400 sm:px-6 lg:px-8">
-                    Loading member profile…
-                </div>
-            }
-        >
+        <Suspense fallback={<MemberProfileSkeleton />}>
             <PublicMemberProfileContent params={params} />
         </Suspense>
     );

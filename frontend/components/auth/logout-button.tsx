@@ -2,6 +2,7 @@
 
 import { useState } from 'react';
 import { useRouter } from 'next/navigation';
+import { EmberSpinner } from '@/components/ui/skeleton';
 import { createClient } from '@/lib/supabase/client';
 import { cn } from '@/lib/utils';
 
@@ -27,11 +28,12 @@ export function LogoutButton({ className }: { className?: string }) {
             onClick={handleLogout}
             disabled={loading}
             className={cn(
-                'rounded-md border border-neutral-700 bg-neutral-800/80 px-3 py-1.5 text-neutral-300 hover:border-neutral-600 hover:text-white transition-colors cursor-pointer disabled:opacity-50',
+                'inline-flex items-center gap-2 rounded-md border border-neutral-700 bg-neutral-800/80 px-3 py-1.5 text-neutral-300 hover:border-neutral-600 hover:text-white transition-colors cursor-pointer disabled:opacity-60',
                 className,
             )}
         >
-            {loading ? 'Signing out…' : 'Log out'}
+            {loading && <EmberSpinner className="h-3 w-3" />}
+            <span>{loading ? 'Signing out…' : 'Log out'}</span>
         </button>
     );
 }

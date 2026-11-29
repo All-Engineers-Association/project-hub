@@ -2,6 +2,7 @@ import Link from 'next/link';
 import { Suspense } from 'react';
 import { BentoGrid } from '@/components/ui/bento-grid';
 import { CardSpotlight } from '@/components/ui/card-spotlight';
+import { MemberDashboardSkeleton } from '@/components/ui/skeleton';
 import { apiFetch } from '@/lib/api';
 import { MOCK_CURRENT_MEMBER } from '@/lib/mock-data/member';
 import { createClient } from '@/lib/supabase/server';
@@ -262,7 +263,7 @@ async function MemberDashboardContent() {
 
 export default function MemberDashboardPage() {
     return (
-        <Suspense fallback={<div className="py-12 text-sm text-neutral-400">Loading your dashboard…</div>}>
+        <Suspense fallback={<MemberDashboardSkeleton />}>
             <MemberDashboardContent />
         </Suspense>
     );
