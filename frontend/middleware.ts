@@ -29,14 +29,24 @@ export async function middleware(request: NextRequest) {
         data: { session },
     } = await supabase.auth.getSession();
 
-    if (!user || !session?.access_token) {
+    const pathname = request.nextUrl.pathname;
+    const isProtected = pathname.startsWith('/dashboard') || pathname.startsWith('/admin');
+
+    if (pathname === '/login' && user && session?.access_token) {
+        const dashUrl = request.nextUrl.clone();
+        dashUrl.pathname = '/dashboard';
+        dashUrl.search = '';
+        return NextResponse.redirect(dashUrl);
+    }
+
+    if (isProtected && (!user || !session?.access_token)) {
         const loginUrl = request.nextUrl.clone();
         loginUrl.pathname = '/login';
         loginUrl.search = '';
         return NextResponse.redirect(loginUrl);
     }
 
-    if (request.nextUrl.pathname.startsWith('/admin')) {
+    if (pathname.startsWith('/admin') && session?.access_token) {
         try {
             const meRes = await fetch(`${getApiUrl()}/members/me`, {
                 headers: {
@@ -71,5 +81,5 @@ export async function middleware(request: NextRequest) {
 }
 
 export const config = {
-    matcher: ['/dashboard/:path*', '/admin/:path*'],
+    matcher: ['/((?!_next/static|_next/image|favicon.ico|.*\\.(?:svg|png|jpg|jpeg|gif|webp)$).*)'],
 };

@@ -1,5 +1,6 @@
 import Link from 'next/link';
 import type { ReactNode } from 'react';
+import { PublicAuthNav } from '@/components/auth/public-auth-nav';
 
 export default function PublicLayout({ children }: { children: ReactNode }) {
     return (
@@ -20,13 +21,7 @@ export default function PublicLayout({ children }: { children: ReactNode }) {
                         <Link href="/" className="text-neutral-300 hover:text-white transition-colors">
                             Home
                         </Link>
-                        <Link
-                            href="/login"
-                            title="Authentication coming soon"
-                            className="rounded-md border border-orange-500/40 bg-orange-500/10 px-3.5 py-1.5 text-orange-400 hover:bg-orange-500/20 hover:text-orange-300 transition-colors"
-                        >
-                            Login
-                        </Link>
+                        <PublicAuthNav />
                     </nav>
                 </div>
             </header>
