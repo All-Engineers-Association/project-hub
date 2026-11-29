@@ -1,11 +1,16 @@
 {
   "name": "aea-project-hub",
   "private": true,
+  "packageManager": "pnpm@11.18.0",
   "scripts": {
-    "dev": "pnpm --parallel --filter backend --filter frontend dev",
+    "dev": "turbo run dev",
     "dev:backend": "pnpm --filter backend dev",
     "dev:frontend": "pnpm --filter frontend dev",
-    "build": "pnpm --filter backend build && pnpm --filter frontend build",
-    "format": "pnpm --filter backend format && pnpm --filter frontend format"
+    "build": "turbo run build",
+    "lint": "turbo run lint",
+    "format": "turbo run format"
+  },
+  "devDependencies": {
+    "turbo": "^2.11.13"
   }
 }
